@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบ เรื่อง เกจในงานเครื่องมือกล (70 ข้อ)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #F0F9FF; /* Soft light blue */
+            color: #1F2937;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #E0F2FE;
+            border-color: #7DD3FC;
+        }
+        .selected {
+            background-color: #DBEAFE !important;
+            border-color: #3B82F6 !important;
+        }
+        .correct {
+            background-color: #D1FAE5 !important;
+            border-color: #10B981 !important;
+            color: #065F46 !important;
+        }
+        .wrong {
+            background-color: #FEE2E2 !important;
+            border-color: #EF4444 !important;
+            color: #991B1B !important;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Container -->
+    <div class="max-w-3xl w-full bg-white rounded-2xl shadow-lg p-6 md:p-10 relative overflow-hidden">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center fade-in">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-800 mb-4">แบบทดสอบ เครื่องมือวัดประเภท "เกจ"</h1>
+            <p class="text-gray-600 mb-8 text-lg">ทดสอบความรู้เรื่อง เกจในงานเครื่องมือกล จำนวน 70 ข้อ<br>มีระบบตรวจคำตอบและคำแนะนำอธิบายทันที</p>
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-full shadow-md transition transform hover:scale-105 text-lg">
+                เริ่มทำแบบทดสอบ
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden fade-in">
+            <!-- Header (Progress & Navigation) -->
+            <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100">
+                <button id="btn-back" onclick="prevQuestion()" class="text-gray-500 hover:text-blue-600 flex items-center font-medium transition invisible">
+                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    ถอยหลัง
+                </button>
+                <div class="text-lg font-bold text-blue-800 bg-blue-50 px-4 py-1 rounded-full">
+                    ข้อที่ <span id="current-q-num">1</span> / 70
+                </div>
+                <div class="w-20"></div> <!-- Spacer for flex balance -->
+            </div>
+
+            <!-- Question -->
+            <div class="mb-8">
+                <h2 id="question-text" class="text-xl md:text-2xl font-semibold text-gray-800 leading-relaxed"></h2>
+            </div>
+
+            <!-- Options -->
+            <div id="options-container" class="space-y-3 mb-8">
+                <!-- Options will be injected here via JS -->
+            </div>
+
+            <!-- Action Area -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div id="status-message" class="text-lg font-medium"></div>
+                <button id="btn-action" onclick="handleAction()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-xl shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed text-lg">
+                    ตรวจคำตอบ
+                </button>
+            </div>
+
+            <!-- Explanation Box -->
+            <div id="explanation-box" class="hidden mt-6 p-5 bg-blue-50 border border-blue-200 rounded-xl fade-in">
+                <h3 class="font-bold text-blue-800 flex items-center mb-2">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    คำอธิบาย / แนะนำ
+                </h3>
+                <p id="explanation-text" class="text-gray-700 leading-relaxed"></p>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center fade-in">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">สรุปผลการทดสอบ</h2>
+            <div class="w-40 h-40 mx-auto bg-blue-50 border-4 border-blue-500 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                <div class="text-center">
+                    <span id="final-score" class="text-5xl font-extrabold text-blue-600">0</span>
+                    <div class="text-gray-500 mt-1">จาก 70</div>
+                </div>
+            </div>
+            <p id="result-message" class="text-xl font-medium text-gray-700 mb-8"></p>
+            <button onclick="location.reload()" class="bg-gray-800 hover:bg-gray-900 text-white font-semibold py-3 px-8 rounded-full shadow-md transition transform hover:scale-105">
+                ทำแบบทดสอบใหม่อีกครั้ง
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            // พื้นฐานและความหมายของเกจ (1-5)
+            { q: "เกจ (Gauge) ในงานช่างกลมีหน้าที่หลักคืออะไร?", options: ["ใช้วัดขนาดเป็นตัวเลขที่แม่นยำ", "ใช้ตรวจสอบว่าชิ้นงานอยู่ในพิกัดความเผื่อหรือไม่", "ใช้ปรับแต่งความเรียบของผิวงาน", "ใช้สำหรับร่างแบบลงบนโลหะ"], a: 1, exp: "เกจเป็นเครื่องมือตรวจสอบ (Inspection tool) ที่ไม่บอกขนาดเป็นตัวเลข แต่บอกเพียงว่าชิ้นงานนั้น 'ผ่าน' หรือ 'ไม่ผ่าน' พิกัดที่กำหนดไว้" },
+            { q: "ข้อใดคือลักษณะเด่นของเกจ เมื่อเทียบกับเครื่องมือวัดชนิดอื่น?", options: ["มีราคาถูกกว่า", "ใช้งานได้หลากหลายรูปแบบในตัวเดียว", "ไม่มีสเกลตัวเลขบอกขนาดบนเครื่องมือ", "น้ำหนักเบากว่า"], a: 2, exp: "เกจถูกสร้างมาให้มีขนาดคงที่ (Fixed size) ตามพิกัดจำกัด จึงไม่มีสเกลให้อ่านค่าเหมือนเวอร์เนียร์หรือไมโครมิเตอร์" },
+            { q: "การตรวจสอบด้วยเกจ (Gauging) เหมาะสำหรับงานลักษณะใดมากที่สุด?", options: ["งานผลิตชิ้นส่วนจำนวนมากๆ (Mass production)", "งานซ่อมบำรุงเครื่องจักรเก่า", "งานออกแบบต้นแบบ (Prototype)", "งานอดิเรกหรืองานไม้"], a: 0, exp: "ในการผลิตจำนวนมาก การใช้เกจตรวจว่างานอยู่ในพิกัดหรือไม่ จะรวดเร็วกว่าการมานั่งอ่านค่าสเกลทีละชิ้น" },
+            { q: "เกจชนิดใดจัดอยู่ในกลุ่มเกจตรวจพิกัดจำกัด (Limit Gauge)?", options: ["ฟีลเลอร์เกจ", "เกจวัดมุม", "ปลั๊กเกจ", "เกจวัดระยะพิทช์"], a: 2, exp: "ปลั๊กเกจ (Plug gauge) เป็น Limit gauge ที่มีด้าน Go และ No-Go สำหรับตรวจสอบพิกัดจำกัดของรู" },
+            { q: "ข้อใดไม่ใช่ข้อดีของการใช้เกจตรวจสอบชิ้นงาน?", options: ["ประหยัดเวลาในการตรวจสอบ", "ไม่ต้องอาศัยทักษะการอ่านสเกลขั้นสูง", "ทราบขนาดที่แท้จริงของชิ้นงานทุกชิ้น", "ลดความผิดพลาดจากการอ่านค่าผิด"], a: 2, exp: "ข้อเสียของเกจคือ ไม่สามารถบอกขนาดที่แท้จริง (Actual size) ของชิ้นงานได้ บอกได้แค่ผ่านหรือไม่ผ่าน" },
+            
+            // หลักการ Go และ No-Go (6-10)
+            { q: "หลักการของเกจที่มีด้าน Go และ No-Go ด้าน Go หมายถึงอะไร?", options: ["ด้านที่สอดเข้าชิ้นงานไม่ได้", "ด้านที่สอดเข้าชิ้นงานได้พอดีหรือหลวมนิดหน่อย", "ด้านที่ใช้ขัดผิวชิ้นงาน", "ด้านที่ใช้ปรับตั้งศูนย์เครื่องจักร"], a: 1, exp: "ด้าน Go (ดี) คือด้านที่ออกแบบมาให้สามารถสวมเข้ากับชิ้นงานได้ เพื่อยืนยันว่าชิ้นงานไม่เล็กหรือใหญ่เกินพิกัดส่วนที่ยอมรับ" },
+            { q: "หากชิ้นงานรูเจาะมีความถูกต้องเมื่อใช้ปลั๊กเกจตรวจสอบ ผลลัพธ์ต้องเป็นอย่างไร?", options: ["ด้าน Go เข้าไม่ได้, ด้าน No-Go เข้าได้", "ด้าน Go เข้าได้, ด้าน No-Go เข้าไม่ได้", "เข้าได้ทั้งด้าน Go และ No-Go", "เข้าไม่ได้ทั้งด้าน Go และ No-Go"], a: 1, exp: "ชิ้นงานที่ถูกต้อง ด้าน Go ต้องสวมเข้าได้ (แสดงว่ารูไม่เล็กไป) และด้าน No-Go ต้องสวมเข้าไม่ได้ (แสดงว่ารูไม่ใหญ่เกินไป)" },
+            { q: "ด้าน No-Go ของเกจ จะถูกสร้างขึ้นมาให้มีขนาดเท่ากับข้อใด?", options: ["ขนาดพิกัดจำกัดล่างสุด", "ขนาดพิกัดจำกัดบนสุด", "ขนาดเฉลี่ยของชิ้นงาน", "ขนาดที่ใหญ่ที่สุดเท่าที่จะสร้างได้"], a: 1, exp: "สำหรับปลั๊กเกจ ด้าน No-Go จะมีขนาดเท่ากับขนาดจำกัดบน (Maximum hole limit) ถ้ารูใหญ่เกินขีดจำกัดนี้ No-Go จะหลวมเข้าไปได้ ซึ่งถือว่างานเสีย" },
+            { q: "ด้าน Go ของเกจวัดแกน (Snap Gauge) มีขนาดเท่ากับข้อใด?", options: ["ขนาดใหญ่สุดของเพลา", "ขนาดเล็กสุดของเพลา", "ขนาดพิกัดจำกัดล่างของเพลา", "ขนาดเฉลี่ย"], a: 0, exp: "ก้ามปูหรือ Snap Gauge ด้าน Go จะตรวจขนาดใหญ่สุดของเพลา (Maximum shaft limit) เพลาต้องผ่านด้าน Go ไปได้ (เพลาไม่ใหญ่ไป)" },
+            { q: "ตามหลักการของเทย์เลอร์ (Taylor's Principle) ด้าน Go ควรมีลักษณะอย่างไร?", options: ["สั้นและตรวจสอบเพียงจุดเดียว", "ยาวและตรวจสอบรูปทรงทั้งหมดของชิ้นงานในคราวเดียว", "ทำจากวัสดุอ่อนกว่าด้าน No-Go", "มีรูปทรงต่างจากชิ้นงานจริง"], a: 1, exp: "Taylor's Principle ระบุว่าเกจด้าน Go ควรตรวจสอบมิติและรูปทรงทั้งหมดในครั้งเดียว (เช่น ยาวครอบคลุมรู) ส่วน No-Go ควรตรวจทีละมิติ" },
+
+            // ปลั๊กเกจ (Plug Gauge) (11-15)
+            { q: "ปลั๊กเกจ (Plug Gauge) ใช้สำหรับตรวจสอบสิ่งใด?", options: ["ความหนาของแผ่นเหล็ก", "เส้นผ่านศูนย์กลางภายนอกของเพลา", "เส้นผ่านศูนย์กลางภายในหรือขนาดรูเจาะ", "ระยะพิทช์ของเกลียว"], a: 2, exp: "ปลั๊กเกจมีรูปร่างเป็นทรงกระบอก ใช้สำหรับเสียบเข้าไปในรูเพื่อตรวจสอบขนาดเส้นผ่านศูนย์กลางภายใน" },
+            { q: "เราสามารถแยกแยะด้าน Go และ No-Go ของปลั๊กเกจด้วยสายตาได้อย่างไร?", options: ["ด้าน Go จะสั้นกว่าด้าน No-Go", "ด้าน Go จะยาวกว่าด้าน No-Go", "ด้าน Go ทาสีแดง ด้าน No-Go ทาสีเขียว", "ด้าน Go จะมีเกลียว ด้าน No-Go จะผิวเรียบ"], a: 1, exp: "โดยทั่วไปด้าน Go จะทำยาวกว่าด้าน No-Go เพราะด้าน Go ต้องสวมเข้าไปเพื่อตรวจสอบความตรงตลอดความลึกของรูด้วย และใช้งานบ่อยกว่า" },
+            { q: "ปลั๊กเกจแบบเรียว (Taper Plug Gauge) ใช้ทำหน้าที่อะไร?", options: ["ตรวจสอบความโตของรูทรงกระบอก", "ตรวจสอบรูที่มีลักษณะเรียว (Taper hole)", "ตรวจสอบความลึกของรูร้อย", "ตรวจสอบมุมฉากของรู"], a: 1, exp: "Taper Plug Gauge ใช้สำหรับเสียบเข้าไปในรูเรียว เพื่อตรวจสอบมุมเรียวและขนาดของเรียวว่าได้ตามมาตรฐานหรือไม่" },
+            { q: "ถ้าด้าน No-Go ของปลั๊กเกจสามารถสวมเข้าไปในรูชิ้นงานได้ แสดงว่าอะไร?", options: ["รูเจาะมีขนาดเล็กเกินไป (Undersize)", "รูเจาะมีขนาดใหญ่เกินพิกัด (Oversize)", "รูเจาะมีขนาดพอดี", "ชิ้นงานมีความสมบูรณ์ 100%"], a: 1, exp: "ด้าน No-Go จะมีขนาดเท่ากับรูที่ใหญ่ที่สุดที่ยอมรับได้ หากมันสวมเข้าได้ แสดงว่ารูนั้นใหญ่เกินพิกัดจำกัด (Oversize) ถือเป็นงานเสีย" },
+            { q: "รอยบาก (Groove) หรือสีแดงที่ด้ามจับของปลั๊กเกจ มักจะอยู่ฝั่งไหน?", options: ["ฝั่ง Go", "ฝั่ง No-Go", "อยู่ตรงกลางด้าม", "ไม่มีรอยบาก มีแต่ตัวหนังสือ"], a: 1, exp: "เพื่อป้องกันความผิดพลาดและให้สังเกตง่าย มักจะมีการทำรอยบาก (ร่อง) หรือแต้มสีแดงไว้ที่ฝั่งด้าน No-Go" },
+
+            // ริงเกจ (Ring Gauge) (16-20)
+            { q: "ริงเกจ (Ring Gauge) ใช้สำหรับตรวจสอบงานลักษณะใด?", options: ["ตรวจสอบขนาดความกว้างของร่อง", "ตรวจสอบขนาดเส้นผ่านศูนย์กลางรูใน", "ตรวจสอบขนาดเส้นผ่านศูนย์กลางภายนอกของเพลา", "ตรวจสอบระยะห่างของฟันเฟือง"], a: 2, exp: "ริงเกจมีลักษณะเป็นวงแหวน ใช้สำหรับสวมลงบนเพลาเพื่อตรวจสอบเส้นผ่านศูนย์กลางภายนอก (External diameter)" },
+            { q: "ริงเกจชุดหนึ่งมักประกอบด้วยกี่ชิ้น?", options: ["1 ชิ้น (ปรับขนาดได้)", "2 ชิ้น (Go และ No-Go แยกกัน)", "3 ชิ้น", "4 ชิ้น"], a: 1, exp: "ริงเกจมักจะทำแยกชิ้นกันระหว่างตัว Go ring gauge และ No-Go ring gauge เพื่อความสะดวกในการใช้งาน" },
+            { q: "เราจะสังเกตริงเกจตัว No-Go ได้จากอะไร?", options: ["มีลักษณะเป็นสี่เหลี่ยม", "มีรอยบากหรือร่องกลึงที่ขอบด้านนอก", "มีขนาดใหญ่กว่าตัว Go อย่างเห็นได้ชัด", "ทำจากวัสดุที่เป็นพลาสติก"], a: 1, exp: "เพื่อแยกแยะระหว่างวง Go กับวง No-Go ริงเกจตัว No-Go มักจะถูกกลึงร่อง (Groove) ไว้ที่ผิวด้านนอกรอบวง" },
+            { q: "หากชิ้นงานเพลาได้มาตรฐาน เมื่อใช้ริงเกจตรวจสอบ ผลลัพธ์คือข้อใด?", options: ["สวมเข้าได้ทั้ง Go และ No-Go", "สวมเข้าไม่ได้ทั้ง Go และ No-Go", "วง Go สวมเข้าได้ แต่วง No-Go สวมเข้าไม่ได้", "วง Go สวมเข้าไม่ได้ แต่วง No-Go สวมเข้าได้"], a: 2, exp: "เพลาที่ถูกต้องจะต้องเล็กกว่าพิกัดสูงสุด (จึงเข้าวง Go ได้) แต่ต้องไม่เล็กกว่าพิกัดต่ำสุด (จึงเข้าวง No-Go ไม่ได้)" },
+            { q: "วง Go ของริงเกจ มีขนาดเท่ากับข้อใดของชิ้นงานเพลา?", options: ["ขนาดพิกัดจำกัดล่าง (Minimum limit)", "ขนาดพิกัดจำกัดบน (Maximum limit)", "ขนาดเฉลี่ยของเพลา", "ขนาดเกินพิกัด"], a: 1, exp: "วง Go ของริงเกจจะถูกสร้างให้มีขนาดเท่ากับเพลาที่ใหญ่ที่สุดที่ยอมรับได้ (Maximum shaft limit)" },
+
+            // สแนปเกจ (Snap Gauge / เกจก้ามปู) (21-25)
+            { q: "สแนปเกจ (Snap Gauge) มีรูปร่างคล้ายตัวอักษรใด?", options: ["ตัว O", "ตัว C หรือ U", "ตัว I", "ตัว X"], a: 1, exp: "สแนปเกจ (เกจก้ามปู) มีรูปร่างคล้ายตัว C หรือ U ใช้สำหรับครอบวัดขนาดภายนอกของชิ้นงาน" },
+            { q: "ข้อดีของสแนปเกจเมื่อเทียบกับริงเกจในการวัดเพลาคืออะไร?", options: ["ราคาถูกกว่ามาก", "ใช้วัดรูเจาะได้ด้วย", "สามารถตรวจสอบเพลาได้โดยไม่ต้องถอดชิ้นงานออกจากเครื่องกลึง", "ให้ค่าเป็นตัวเลขได้"], a: 2, exp: "สแนปเกจสามารถสอดเข้าตรวจสอบเพลาจากด้านข้างได้เลย ไม่ต้องสวมเข้าทางปลายเพลาเหมือนริงเกจ จึงวัดคาเครื่องจักรได้สะดวก" },
+            { q: "สแนปเกจแบบปรับค่าได้ (Adjustable Snap Gauge) ดีอย่างไร?", options: ["ปรับค่าได้ละเอียดเหมือนไมโครมิเตอร์", "ตั้งค่าพิกัดจำกัดใหม่ได้เมื่อต้องการวัดชิ้นงานขนาดอื่น หรือชดเชยการสึกหรอ", "ใช้แทนเวอร์เนียร์คาลิปเปอร์ได้ 100%", "มีน้ำหนักเบากว่าแบบ Solid"], a: 1, exp: "แบบปรับได้จะมีปากวัดที่ขันสกรูตั้งระยะใหม่ได้ โดยเทียบกับเกจบล็อก ทำให้ยืดหยุ่นและปรับชดเชยเมื่อปากวัดสึกหรอได้" },
+            { q: "ในสแนปเกจแบบ Progressive (ก้ามปู 2 จังหวะในปากเดียว) ปากวัดแรกที่สัมผัสชิ้นงานคือปากใด?", options: ["ปาก No-Go", "ปาก Go", "ปากแบบใดก็ได้", "ปากปรับศูนย์"], a: 1, exp: "แบบ Progressive จะมีปาก Go อยู่ด้านนอก ชิ้นงานต้องผ่านปาก Go เข้าไปก่อน แล้วไปติดขัดที่ปาก No-Go ที่อยู่ด้านใน" },
+            { q: "หากชิ้นงานเพลาสามารถผ่านปาก No-Go ของสแนปเกจไปได้ แสดงว่าชิ้นงานมีลักษณะใด?", options: ["ชิ้นงานได้ขนาดพอดี", "ชิ้นงานโตเกินไป (Oversize)", "ชิ้นงานเล็กเกินไป (Undersize)", "ปากเกจตั้งค่าผิดปกติ"], a: 2, exp: "ปาก No-Go ของสแนปเกจตั้งค่าไว้ที่ขนาดเล็กสุดที่ยอมรับได้ หากเพลารอดผ่าน No-Go ไปได้ แสดงว่าเพลานั้นเล็กเกินกว่าพิกัดจำกัด (Undersize)" },
+
+            // เกจวัดเกลียว (Thread Gauge) (26-30)
+            { q: "เกจชนิดใดใช้สำหรับตรวจสอบความถูกต้องของเกลียวใน (Internal Thread) เช่น รูของน็อตตัวเมีย?", options: ["Thread Ring Gauge", "Thread Plug Gauge", "Pitch Gauge", "Center Gauge"], a: 1, exp: "Thread Plug Gauge (เกลียวปลั๊กเกจ) มีลักษณะเป็นแกนเกลียว ใช้หมุนเข้าไปในรูเกลียวเพื่อตรวจสอบพิกัดเกลียวใน" },
+            { q: "Thread Ring Gauge ใช้สำหรับตรวจสอบสิ่งใด?", options: ["มุมของมีดกลึงเกลียว", "ความลึกของรูเกลียว", "เกลียวนอก (External Thread) เช่น สกรูหรือสลักเกลียว", "ระยะพิทช์เท่านั้น"], a: 2, exp: "Thread Ring Gauge มีลักษณะเป็นแหวนที่มีเกลียวอยู่ด้านใน ใช้หมุนสวมเข้าไปในเกลียวนอกเพื่อตรวจสอบขนาดและฟอร์มเกลียว" },
+            { q: "เกจวัดเกลียวด้าน No-Go จะตรวจสอบเฉพาะส่วนใดเป็นหลัก?", options: ["ยอดเกลียว (Crest)", "โคนเกลียว (Root)", "เส้นผ่านศูนย์กลางพิทช์ (Pitch Diameter)", "มุมเกลียว (Thread Angle)"], a: 2, exp: "ด้าน No-Go ของเกจวัดเกลียวถูกออกแบบมาให้หลบยอดและโคนเกลียว เพื่อมุ่งตรวจสอบเฉพาะขนาดเส้นผ่านศูนย์กลางพิทช์ (Pitch diameter) เป็นหลัก" },
+            { q: "การใช้งาน Thread Plug Gauge ด้าน No-Go ที่ถูกต้องคือข้อใด?", options: ["ต้องหมุนเข้าจนสุดความลึกเกลียว", "ต้องหมุนเข้าไม่ได้เลย หรือเข้าได้ไม่เกิน 2-3 รอบเกลียว", "ต้องใช้ประแจขันให้แน่น", "ใช้ค้อนเคาะเบาๆ ให้เข้า"], a: 1, exp: "ด้าน No-Go ไม่ควรหมุนเข้าชิ้นงานได้ หรือตามมาตรฐานอาจอนุญาตให้หมุนเข้าได้เพียงเล็กน้อย (ไม่เกิน 2-3 เกลียว) ห้ามฝืนขันเด็ดขาด" },
+            { q: "สาเหตุใดที่ห้ามใช้แรงฝืนขันเกจวัดเกลียวด้าน No-Go เข้าไปในชิ้นงาน?", options: ["ทำให้ชิ้นงานขยายตัว", "เกจจะสึกหรอและทำให้ค่าพิกัดเพี้ยน", "เกจจะหักติดคาในรู", "ทำให้เกลียวรูดเป็นเกลียวซ้าย"], a: 1, exp: "การฝืนขันด้าน No-Go (ซึ่งใหญ่กว่ารูเกลียว) จะทำให้เกิดการเสียดสีรุนแรง ส่งผลให้เกจสึกหรออย่างรวดเร็วและสูญเสียความแม่นยำ" },
+
+            // เซ็นเตอร์เกจและพิชเกจ (Center Gauge & Pitch Gauge) (31-35)
+            { q: "เซ็นเตอร์เกจ (Center Gauge) นิยมใช้ในงานใดมากที่สุด?", options: ["งานกัดร่อง", "งานตั้งมีดกลึงเกลียวบนเครื่องกลึง", "งานเจาะรูลึก", "งานไสหน้าเรียบ"], a: 1, exp: "เซ็นเตอร์เกจ ใช้สำหรับตั้งมุมของมีดกลึงเกลียวให้ตั้งฉากและได้มุมที่ถูกต้อง (เช่น 60 องศา หรือ 55 องศา) กับชิ้นงาน" },
+            { q: "มุมที่พบได้บ่อยที่สุดบนเซ็นเตอร์เกจสำหรับระบบเมตริกคือมุมกี่องศา?", options: ["45 องศา", "55 องศา", "60 องศา", "90 องศา"], a: 2, exp: "เกลียวระบบเมตริก (Metric) และเกลียวอเมริกัน (UN) จะมีมุมเกลียว 60 องศา" },
+            { q: "เกจวัดระยะพิทช์ (Pitch Gauge / Screw Pitch Gauge) มีลักษณะการใช้งานอย่างไร?", options: ["หมุนเข้าไปในรูเกลียว", "นำไปทาบกับร่องเกลียวเพื่อหาระยะห่างของยอดเกลียวที่ตรงกัน", "ใช้วัดความลึกของเกลียวเป็นมิลลิเมตร", "ใช้หาศูนย์กลางของเพลาวงกลม"], a: 1, exp: "Pitch Gauge มีลักษณะเป็นใบฟันปลาซ้อนกันหลายใบ แต่ละใบมีระยะพิทช์ต่างกัน ใช้ทาบเทียบกับเกลียวเพื่อหาว่าชิ้นงานมีระยะพิทช์เท่าไร" },
+            { q: "เกจวัดระยะพิทช์ 1 ใบ สามารถบอกค่าอะไรแก่ผู้ใช้งาน?", options: ["ความลึกเกลียว (Depth)", "จำนวนเกลียวต่อนิ้ว (TPI) หรือระยะพิทช์ (mm)", "ความโตของสลักเกลียว", "ทิศทางของเกลียว (ซ้าย/ขวา)"], a: 1, exp: "บนใบเกจวัดพิทช์จะมีการตอกตัวเลขไว้ เช่น 1.5 (หมายถึงพิทช์ 1.5 มม.) หรือ 12 (หมายถึง 12 เกลียวต่อนิ้ว)" },
+            { q: "การใช้ Center gauge ตรวจสอบมีดกลึงเกลียว ต้องนำมีดสอดเข้าที่ส่วนใดของเกจ?", options: ["ร่องตัววี (V-notch) ที่ขอบของเกจ", "รูวงกลมตรงกลางเกจ", "ขอบด้านตรงของเกจ", "ร่องสี่เหลี่ยมด้านล่าง"], a: 0, exp: "Center gauge จะมีร่องรูปตัว V ที่เจาะไว้ตามมุมมาตรฐาน (เช่น 60°) ผู้ใช้ต้องนำปลายมีดกลึงมาทาบในร่องนี้เพื่อดูว่าเจียรมีดได้มุมพอดีหรือไม่" },
+
+            // ฟีลเลอร์เกจ (Feeler Gauge) (36-40)
+            { q: "ฟีลเลอร์เกจ (Feeler Gauge) หรือเกจวัดความหนา ใช้สำหรับตรวจสอบอะไร?", options: ["ความลึกของร่องลิ่ม", "ขนาดช่องว่าง (Clearance) ระหว่างชิ้นส่วนสองชิ้น", "ความเรียบของผิวงาน", "ความโตของลวดทองแดง"], a: 1, exp: "ฟีลเลอร์เกจมีลักษณะเป็นแผ่นโลหะบางๆ หลายแผ่นรวมกัน ใช้สอดเข้าไปเพื่อวัดหรือตั้งระยะห่าง (ช่องว่าง/Clearance) ระหว่างชิ้นส่วน เช่น ระยะห่างวาล์วเครื่องยนต์" },
+            { q: "ลักษณะของใบฟีลเลอร์เกจเป็นอย่างไร?", options: ["เป็นแท่งทรงกระบอกหลายขนาด", "เป็นแผ่นเหล็กสปริงบางๆ มีหลายความหนาพับรวมกันในด้ามเดียว", "เป็นรูปครึ่งวงกลมมีสเกลบอกองศา", "เป็นก้อนเหล็กสี่เหลี่ยมหลายๆ ก้อน"], a: 1, exp: "ฟีลเลอร์เกจเป็นแผ่นใบมีด (Blades) ทำจากเหล็กสปริงที่มีความหนาต่างกัน (เช่น 0.05mm, 0.10mm) พับเก็บในด้ามจับคล้ายมีดพับ" },
+            { q: "หากต้องการวัดช่องว่างที่มีขนาด 0.35 มม. แต่ฟีลเลอร์เกจมีใบ 0.15 มม. และ 0.20 มม. ควรทำอย่างไร?", options: ["ไม่สามารถวัดได้ ต้องซื้อเกจใหม่", "นำใบ 0.15 และ 0.20 มาซ้อนทับกันแล้วสอดพร้อมกัน", "สอดใบ 0.20 ก่อน แล้วเอาใบ 0.15 ตามเข้าไป", "คาดเดาเอาด้วยสายตา"], a: 1, exp: "ฟีลเลอร์เกจสามารถนำใบมาประกบซ้อนกันเพื่อให้ได้ความหนารวมตามที่ต้องการได้ แต่ไม่ควรซ้อนกันมากเกินไปเพราะจะเกิดค่าความคลาดเคลื่อน" },
+            { q: "ความรู้สึกในการสอดฟีลเลอร์เกจที่ถูกต้องควรเป็นอย่างไร?", options: ["ลื่นไหลผ่านไปได้โดยไม่มีแรงต้านเลย", "ฝืดเล็กน้อย (Slight drag) รู้สึกตึงมือเบาๆ", "ต้องออกแรงดันอย่างหนักจนใบงอ", "ต้องใช้ค้อนเคาะเบาๆ"], a: 1, exp: "การสอดฟีลเลอร์เกจที่ถูกต้อง ควรมีความรู้สึกฝืดเล็กน้อย (Slight drag หรือ Snug fit) ไม่หลวมเกินไป และไม่แน่นจนต้องฝืน" },
+            { q: "ข้อควรระวังที่สำคัญที่สุดหลังใช้งานฟีลเลอร์เกจคืออะไร?", options: ["ต้องลับคมใบเกจทุกครั้ง", "เช็ดทำความสะอาดและชโลมน้ำมันบางๆ ก่อนพับเก็บ", "ต้องนำไปต้มในน้ำร้อนฆ่าเชื้อ", "ใช้กระดาษทรายขัดสนิมออก"], a: 1, exp: "ฟีลเลอร์เกจทำจากแผ่นเหล็กบางมาก จึงเกิดสนิมได้ง่ายมากจากเหงื่อที่มือ หลังใช้งานต้องเช็ดและทาน้ำมันกันสนิมเสมอ ห้ามขัดด้วยกระดาษทรายเด็ดขาด" },
+
+            // รัศมีเกจ (Radius Gauge / Fillet Gauge) (41-45)
+            { q: "เกจวัดรัศมี (Radius Gauge) เรียกอีกอย่างหนึ่งว่าอะไร?", options: ["Wire Gauge", "Fillet Gauge", "Slip Gauge", "Angle Gauge"], a: 1, exp: "เกจวัดรัศมี มักเรียกว่า Fillet Gauge เพราะนิยมใช้ตรวจสอบรัศมีส่วนโค้งตามมุม (Fillet) ที่ถูกกัดหรือกลึงขึ้นเพื่อลดความเค้นของชิ้นงาน" },
+            { q: "การใช้งาน Radius Gauge ใช้วิธีการใดในการตรวจสอบ?", options: ["หมุนเข้ากับชิ้นงาน", "นำใบเกจไปทาบกับส่วนโค้งชิ้นงานแล้วส่องดูแสงรอดผ่าน", "เสียบเข้าไปในรูแล้วขยายออก", "วางบนโต๊ะระดับแล้ววัดด้วยไดอัลเกจ"], a: 1, exp: "ใช้วิธีการทาบ (Profile matching) โดยนำใบเกจที่มีรัศมีระบุไว้ ไปทาบกับชิ้นงาน หากรัศมีเท่ากันจะแนบสนิท ไม่มีแสงสว่างลอดผ่าน (Light gap)" },
+            { q: "Radius Gauge หนึ่งชุด สามารถตรวจสอบส่วนโค้งแบบใดได้บ้าง?", options: ["ส่วนโค้งเว้า (Internal radius) เท่านั้น", "ส่วนโค้งนูน (External radius) เท่านั้น", "ตรวจสอบได้ทั้งโค้งเว้าและโค้งนูน", "ไม่ตรวจสอบส่วนโค้ง แต่ตรวจสอบเส้นผ่านศูนย์กลาง"], a: 2, exp: "ใบของ Radius gauge มักจะถูกออกแบบมาให้มีทั้งส่วนที่เป็นโค้งเว้า (Concave) และโค้งนูน (Convex) ในใบเดียวกันหรือชุดเดียวกัน" },
+            { q: "หน่วยที่บอกบน Radius Gauge ในระบบเมตริกคือหน่วยอะไร?", options: ["มิลลิเมตร (mm)", "เซนติเมตร (cm)", "องศา (Degree)", "นิ้ว (Inch)"], a: 0, exp: "โดยทั่วไป รัศมีเกจในระบบเมตริกจะระบุตัวเลขเป็นมิลลิเมตร เช่น R5, R10" },
+            { q: "เหตุใดชิ้นส่วนเครื่องจักรจึงต้องมีการทำรัศมี (Fillet) และต้องใช้เกจตรวจสอบ?", options: ["เพื่อความสวยงามเท่านั้น", "เพื่อลดการเกิดความเค้นสะสม (Stress concentration) บริเวณมุมฉาก", "เพื่อประหยัดเนื้อวัสดุ", "เพื่อให้ชุบแข็งได้ง่ายขึ้น"], a: 1, exp: "มุมฉากแหลมๆ ในชิ้นส่วนกลไกจะเป็นจุดรวมความเค้น ทำให้ชิ้นงานแตกหักง่าย การทำมุมโค้ง (Fillet) จึงจำเป็นอย่างยิ่ง และต้องใช้เกจเช็คให้ได้ตามสเปก" },
+
+            // เกจบล็อก (Gauge Block / Slip Gauge) (46-55)
+            { q: "เกจบล็อก (Gauge Block) มีความสำคัญอย่างไรในงานมาตรวิทยา (Metrology)?", options: ["เป็นเครื่องมือวัดขนาดหยาบ", "เป็นมาตรฐานอ้างอิงความยาวขั้นสูงสุดในโรงงาน (End standard)", "ใช้เป็นเหล็กรองตอนตอกชิ้นงาน", "ใช้ทำความสะอาดผิวหน้าเครื่องจักร"], a: 1, exp: "เกจบล็อกเป็นแท่งโลหะหรือเซรามิกที่มีความแม่นยำสูงมาก เรียกว่าเป็นมาตรฐานอ้างอิง (Reference standard) สำหรับตั้งค่าหรือตรวจสอบเครื่องมือวัดอื่นๆ" },
+            { q: "บุคคลใดคือผู้คิดค้นเกจบล็อก (Slip Gauge) ขึ้นเป็นครั้งแรก?", options: ["นิวตัน (Newton)", "โยฮันสัน (C.E. Johansson)", "เทย์เลอร์ (Taylor)", "ไมโครมิเตอร์ (Micrometer)"], a: 1, exp: "Carl Edvard Johansson ชาวสวีเดน เป็นผู้ประดิษฐ์เกจบล็อกขึ้นมา บางครั้งจึงเรียกว่า 'Johansson gauges' หรือ 'Jo-blocks'" },
+            { q: "การนำเกจบล็อกมาต่อกันให้ติดแน่น เรียกว่ากระบวนการใด?", options: ["Welding", "Wringing", "Gluing", "Soldering"], a: 1, exp: "กระบวนการ Wringing คือการนำผิวที่เรียบมันยวดของเกจบล็อกมาถูสไลด์เข้าหากัน ทำให้เกิดแรงดูดระดับโมเลกุลจนเกจบล็อกติดกันแน่นโดยไม่ต้องใช้กาว" },
+            { q: "ผิวหน้าของเกจบล็อกต้องมีคุณสมบัติอย่างไรจึงจะสามารถทำ Wringing ได้?", options: ["มีความขรุขระเพื่อเพิ่มแรงเสียดทาน", "เรียบมันเงาระดับกระจกและแบนราบอย่างยิ่ง (High flatness & surface finish)", "ต้องทากาวสูตรพิเศษ", "ต้องเป็นแม่เหล็ก"], a: 1, exp: "ผิวของเกจบล็อกถูก Lapping จนมีความเรียบและแบนราบสูงมาก (ระดับไมโครเมตร) ทำให้อากาศถูกไล่ออกและเกิดแรงยึดเกาะระหว่างผิวหนังโลหะ" },
+            { q: "หากต้องการประกอบเกจบล็อกให้ได้ขนาด 27.505 มม. ควรเลือกเกจบล็อกแผ่นใดเป็นลำดับแรก?", options: ["แผ่น 20 มม.", "แผ่น 7 มม.", "แผ่น 0.50 มม.", "แผ่น 1.005 มม. (หลักทศนิยมตัวสุดท้ายก่อน)"], a: 3, exp: "เทคนิคการประกอบเกจบล็อก คือต้องกำจัดตัวเลขทศนิยมตำแหน่งที่เล็กที่สุดก่อน เพื่อลดจำนวนชิ้นของเกจบล็อกที่จะใช้ลงให้เหลือน้อยที่สุด" },
+            { q: "เกจบล็อกเกรดใดที่มีความแม่นยำสูงสุด ใช้ในห้องปฏิบัติการสอบเทียบ (Calibration lab)?", options: ["Grade 00 (หรือ Grade K)", "Grade 0", "Grade 1", "Grade 2"], a: 0, exp: "Grade 00 (หรือ Grade K) มีความแม่นยำสูงสุด ใช้เป็น Reference master สำหรับสอบเทียบเกจบล็อกเกรดอื่นๆ" },
+            { q: "วัสดุชนิดใดที่นิยมนำมาทำเกจบล็อกเนื่องจากมีการขยายตัวจากความร้อนต่ำมาก และทนต่อการสึกหรอ?", options: ["อะลูมิเนียม (Aluminum)", "เหล็กหล่อ (Cast Iron)", "ทังสเตนคาร์ไบด์ (Tungsten Carbide) หรือเซรามิก", "ทองแดง (Copper)"], a: 2, exp: "ทังสเตนคาร์ไบด์และเซรามิก นิยมนำมาทำเกจบล็อกเพราะทนทานต่อการสึกหรอ ไม่เป็นสนิม และมีการขยายตัวจากอุณหภูมิน้อยกว่าเหล็กกล้า" },
+            { q: "หลังจากใช้งานเกจบล็อกเสร็จแล้ว ก่อนเก็บควรทำอย่างไร?", options: ["ล้างด้วยน้ำเปล่าและเป่าให้แห้ง", "ใช้กระดาษทรายเบอร์ละเอียดขัดผิว", "แยกชิ้นออกจากกัน เช็ดทำความสะอาด และชโลมด้วยวาสลีนหรือน้ำมันกันสนิม", "ปล่อยทิ้งไว้ในสภาพที่ติดกัน (Wring) ไว้ในกล่องเลย"], a: 2, exp: "ห้ามปล่อยเกจบล็อกติดกันทิ้งไว้ข้ามคืน เพราะอาจเกิด Cold welding (การเชื่อมติดเย็น) ต้องแยกชิ้น เช็ดคราบเหงื่อ และทาน้ำมันป้องกันการกัดกร่อนทันที" },
+            { q: "เมื่อประกอบเกจบล็อกจำนวนหลายแผ่นเข้าด้วยกัน สิ่งใดจะเพิ่มขึ้น?", options: ["ความแข็งของเกจ", "ค่าความคลาดเคลื่อนสะสม (Cumulative error)", "ความเงางาม", "ความเป็นแม่เหล็ก"], a: 1, exp: "การใช้เกจบล็อกหลายแผ่นต่อกัน จะทำให้ค่าความคลาดเคลื่อนของแต่ละแผ่นบวกสะสมกัน ดังนั้นจึงควรใช้จำนวนแผ่นให้น้อยที่สุด" },
+            { q: "ก่อนทำการ Wringing เกจบล็อก ข้อปฏิบัติด้านความสะอาดคืออะไร?", options: ["ล้างด้วยสบู่", "เช็ดด้วยผ้านุ่มหรือกระดาษเช็ดเลนส์ (Chamois) พร้อมน้ำยาทำความสะอาดเฉพาะ", "ใช้แปรงลวดขัดหน้าสัมผัส", "พ่นสเปรย์ไล่ความชื้น"], a: 1, exp: "ต้องเช็ดหน้าสัมผัสให้ปราศจากฝุ่นและคราบไขมันอย่างสมบูรณ์โดยใช้ผ้านุ่มไร้ขน (Chamois) ฝุ่นเพียงเม็ดเดียวก็ทำให้การ Wring ไม่สมบูรณ์และเกจเป็นรอยได้" },
+
+            // เกจประเภทอื่นๆ (56-60)
+            { q: "เกจวัดขนาดลวด (Wire Gauge) มีลักษณะอย่างไร?", options: ["แผ่นกลมมีร่องรอบๆ ขอบ", "เป็นทรงกระบอกยาว", "เป็นรูปสามเหลี่ยม", "เหมือนเวอร์เนียร์คาลิปเปอร์"], a: 0, exp: "Wire Gauge ส่วนใหญ่มีลักษณะเป็นแผ่นกลมหรือสี่เหลี่ยมบางๆ ที่มีร่องเซาะไว้รอบขอบตามขนาดมาตรฐาน AWG หรือ SWG" },
+            { q: "Taper Gauge หรือเกจวัดความเรียว ใช้ตรวจสอบรูปทรงแบบใด?", options: ["ความกลมของเพลา", "ความเอียงหรือเรียวของชิ้นงาน (เช่น กรวย)", "ความหนาของแผ่นเหล็ก", "ระยะลึกของร่อง"], a: 1, exp: "Taper Gauge ใช้ในการตรวจสอบมุมเอียงหรืออัตราเรียว (Taper) ว่าได้องศาตามมาตรฐานที่กำหนดหรือไม่ (เช่น Morse Taper)" },
+            { q: "เกจวัดมุม (Angle Gauge) ชนิดใดที่สามารถรวมบล็อกมุมเข้าด้วยกันเพื่อสร้างมุมที่ต้องการได้คล้ายกับเกจบล็อก?", options: ["Protractor", "Angle Gauge Block", "Center Gauge", "Bevel Protractor"], a: 1, exp: "Angle Gauge Block เป็นบล็อกที่มีมุมเป๊ะๆ สามารถนำมา Wring ต่อกันเพื่อบวกหรือลบมุม สร้างมุมที่ต้องการได้อย่างแม่นยำสูง" },
+            { q: "Drill Gauge (เกจวัดดอกสว่าน) ทำหน้าที่อะไร?", options: ["ใช้วัดความคมของดอกสว่าน", "ใช้ตรวจสอบความยาวดอกสว่าน", "เป็นแผ่นเหล็กเจาะรูหลายขนาด ใช้สวมเพื่อหาขนาดเส้นผ่านศูนย์กลางของดอกสว่าน", "ใช้ลับดอกสว่าน"], a: 2, exp: "Drill Gauge เป็นแผ่นเหล็กที่มีรูมาตรฐานหลายขนาดพร้อมตัวเลขกำกับ ใช้สียบดอกสว่านเพื่อตรวจสอบขนาดของดอกที่ตัวเลขลบเลือนไปแล้ว" },
+            { q: "Small Hole Gauge (เกจวัดรูเล็ก) ต้องใช้งานร่วมกับเครื่องมือใดเพื่ออ่านค่าขนาด?", options: ["ไม่ต้องใช้ สามารถอ่านค่าได้จากตัวเกจเลย", "ไมโครมิเตอร์วัดนอก (Outside Micrometer)", "ไม้บรรทัดเหล็ก", "ตลับเมตร"], a: 1, exp: "Small Hole Gauge เป็นเพียงเครื่องมือถ่ายทอดขนาด (Transfer tool) เมื่อปรับเกจให้พอดีรูแล้ว ต้องนำเกจออกมาวัดขนาดด้วยไมโครมิเตอร์วัดนอกอีกที" },
+
+            // วัสดุและการผลิตเกจ (61-63)
+            { q: "วัสดุที่นิยมนำมาใช้ทำ Limit Gauge เช่น ปลั๊กเกจ คือข้อใด?", options: ["เหล็กเหนียว (Mild Steel) ชุบสี", "พลาสติกวิศวกรรม", "เหล็กกล้าเครื่องมือ (Tool Steel) ชุบแข็ง", "อะลูมิเนียมอัลลอย"], a: 2, exp: "เกจต้องทนต่อการเสียดสีขณะตรวจสอบ จึงต้องทำจากเหล็กกล้าเครื่องมือ (Tool Steel) แล้วนำไปชุบแข็ง (Hardening) และเจียระไนผิว (Lapping)" },
+            { q: "การลดความเค้นตกค้าง (Residual stress) ในเนื้อโลหะของเกจ เพื่อป้องกันเกจบิดเบี้ยวตามกาลเวลา เรียกว่ากระบวนการใด?", options: ["Quenching", "Seasoning หรือ Stabilizing", "Anodizing", "Galvanizing"], a: 1, exp: "เพื่อป้องกันไม่ให้ขนาดของเกจเปลี่ยนแปลงเมื่อเวลาผ่านไป (Dimensional stability) เกจจะถูกนำไปทำ Stabilizing (เช่น สลับอุณหภูมิร้อน/เย็นจัด) เพื่อคลายความเค้น" },
+            { q: "เกจที่ต้องใช้งานหนักมากๆ (Mass production) นิยมเสริมหน้าสัมผัสด้วยวัสดุใดเพื่อยืดอายุการใช้งาน?", options: ["ยาง", "ทังสเตนคาร์ไบด์ (Tungsten Carbide)", "ทองเหลือง", "สเตนเลส"], a: 1, exp: "คาร์ไบด์มีความแข็งกว่าเหล็กกล้ามาก ทนการสึกหรอได้ดีเยี่ยม ปลั๊กเกจหรือสแนปเกจหลายรุ่นจึงมีปากวัดที่หุ้มด้วยคาร์ไบด์" },
+
+            // สิ่งแวดล้อม การบำรุงรักษา และค่าเผื่อ (64-70)
+            { q: "อุณหภูมิมาตรฐานสากล (Standard Reference Temperature) สำหรับการวัดชิ้นงานและใช้เกจบล็อกคือเท่าใด?", options: ["0 องศาเซลเซียส", "20 องศาเซลเซียส (68°F)", "25 องศาเซลเซียส", "30 องศาเซลเซียส"], a: 1, exp: "ทั่วโลกกำหนดอุณหภูมิอ้างอิงทางมาตรวิทยาไว้ที่ 20°C เนื่องจากโลหะมีการยืดหดตัวตามอุณหภูมิ หากวัดที่อุณหภูมิอื่น ขนาดจะคลาดเคลื่อน" },
+            { q: "เพราะเหตุใดจึงไม่ควรจับเกจบล็อกด้วยมือเปล่าเป็นเวลานาน?", options: ["เกจจะดูดซับความชื้นจากผิวหนังและเป็นสนิม และอุณหภูมิร่างกายจะทำให้เกจขยายตัว", "เหงื่อจะละลายสารเคลือบเกจ", "เกจมีความคมมากอาจบาดมือ", "น้ำหนักเกจจะทำให้มือล้า"], a: 0, exp: "ความร้อนจากมือ (37°C) จะถ่ายเทไปที่เกจบล็อก ทำให้เหล็กขยายตัวส่งผลต่อความแม่นยำ และกรด/เกลือจากเหงื่อจะทำให้เกิดสนิมรอยนิ้วมือ" },
+            { q: "Wear allowance (ค่าเผื่อการสึกหรอ) มักจะถูกเพิ่มเข้าไปในเกจด้านใด?", options: ["ด้าน No-Go เท่านั้น", "ด้าน Go เท่านั้น", "เพิ่มให้ทั้งสองด้าน", "ไม่ถูกเพิ่มเลยในเกจทุกชนิด"], a: 1, exp: "ด้าน Go ต้องถูกเสียดสีกับชิ้นงานบ่อยกว่าและลึกกว่าด้าน No-Go จึงมีการเผื่อขนาดไว้ (Wear allowance) ให้ใหญ่ขึ้นเล็กน้อย (สำหรับปลั๊กเกจ) เพื่อยืดอายุการใช้งานก่อนจะสึกจนต่ำกว่าสเปก" },
+            { q: "Gauge Tolerance (ค่าความเผื่อในการผลิตตัวเกจเอง) มักจะกำหนดไว้ประมาณเท่าไรของพิกัดความเผื่อชิ้นงาน?", options: ["100%", "50%", "10%", "ไม่มีพิกัดความเผื่อเลย (0%)"], a: 2, exp: "ตามหลักการทั่วไป (Rule of ten) ค่าความผิดพลาดของเครื่องมือวัดหรือเกจ ควรมีค่าน้อยกว่าหรือเท่ากับ 10% (1/10) ของพิกัดความเผื่อ (Tolerance) ของชิ้นงานที่ต้องการวัด" },
+            { q: "หากชิ้นงานมีพิกัดความเผื่อ (Tolerance) 0.05 มม. ค่า Tolerance ของเกจที่นำมาใช้วัด ควรมีค่าประมาณเท่าใด?", options: ["0.05 มม.", "0.025 มม.", "0.005 มม.", "0.5 มม."], a: 2, exp: "อ้างอิงกฎ Rule of 10% คือ 0.05 x 10% = 0.005 มม. ตัวเกจต้องมีความแม่นยำสูงกว่าชิ้นงาน 10 เท่า" },
+            { q: "การสอบเทียบ (Calibration) เกจ เป็นประจำ มีจุดประสงค์เพื่ออะไร?", options: ["เพื่อปัดฝุ่นออกจากเกจ", "เพื่อให้เกจมีความเงางามเสมอ", "เพื่อตรวจสอบว่าเกจเกิดการสึกหรอและคลาดเคลื่อนเกินมาตรฐานหรือไม่", "เพื่อเปลี่ยนสีเกจใหม่"], a: 2, exp: "เกจที่ใช้งานย่อมเกิดการสึกหรอ ต้องมีการนำไปเปรียบเทียบกับมาตรฐานที่สูงกว่า (เช่น เกจบล็อกระดับ Master) เป็นวาระ เพื่อยืนยันว่าเกจยังใช้งานได้" },
+            { q: "ข้อใดคือการใช้งานเกจปลั๊กเกลียว (Thread Plug Gauge) ที่ผิดวิธี?", options: ["เช็ดทำความสะอาดก่อนใช้", "หมุนเข้าด้วยมือเบาๆ โดยไม่ใช้ประแจ", "สอดเกจเข้าไปในรูแล้วโยกซ้ายขวาเพื่อดูความหลวม", "ทาน้ำมันหล่อลื่นบางๆ ก่อนเก็บ"], a: 2, exp: "การโยกหรือบิดงัดเกจ (Wiggling) ในขณะที่เกจอยู่ในรู จะทำให้ขอบและเกลียวของเกจสึกหรอผิดรูปและสูญเสียความแม่นยำทันที" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(null); 
+        let answeredCorrectly = new Array(quizData.length).fill(null);
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const qNumEl = document.getElementById('current-q-num');
+        const qTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const btnAction = document.getElementById('btn-action');
+        const btnBack = document.getElementById('btn-back');
+        const statusMessage = document.getElementById('status-message');
+        const expBox = document.getElementById('explanation-box');
+        const expText = document.getElementById('explanation-text');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers.fill(null);
+            answeredCorrectly.fill(null);
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = quizData[currentQuestionIndex];
+            
+            // Update UI Counters & Text
+            qNumEl.textContent = currentQuestionIndex + 1;
+            qTextEl.textContent = `${currentQuestionIndex + 1}. ${data.q}`;
+            
+            // Back button visibility
+            if (currentQuestionIndex > 0) {
+                btnBack.classList.remove('invisible');
+            } else {
+                btnBack.classList.add('invisible');
+            }
+
+            // Clear previous options & UI states
+            optionsContainer.innerHTML = '';
+            statusMessage.innerHTML = '';
+            expBox.classList.add('hidden');
+            btnAction.textContent = 'ตรวจคำตอบ';
+            btnAction.classList.remove('bg-gray-800', 'hover:bg-gray-900', 'bg-blue-600', 'hover:bg-blue-700');
+            btnAction.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            btnAction.disabled = true; // disabled until selected
+
+            const hasAnswered = userAnswers[currentQuestionIndex] !== null;
+
+            // Generate options
+            data.options.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 text-gray-700 font-medium text-lg`;
+                btn.textContent = optText;
+                
+                if (hasAnswered) {
+                    btn.disabled = true;
+                    btn.classList.remove('hover:bg-gray-50');
+                    // Style based on previous answer
+                    if (i === data.a) {
+                        btn.classList.add('correct');
+                        btn.innerHTML += ` <svg class="inline w-6 h-6 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                    } else if (i === userAnswers[currentQuestionIndex]) {
+                        btn.classList.add('wrong');
+                        btn.innerHTML += ` <svg class="inline w-6 h-6 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                    }
+                } else {
+                    btn.onclick = () => selectOption(i, btn);
+                }
+                
+                optionsContainer.appendChild(btn);
+            });
+
+            // If already answered, show explanation & Next button
+            if (hasAnswered) {
+                showExplanationUI();
+                btnAction.disabled = false;
+            }
+        }
+
+        let tempSelectedIndex = null;
+
+        function selectOption(index, btnElement) {
+            tempSelectedIndex = index;
+            
+            // Remove selection styling from all
+            const buttons = optionsContainer.children;
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove('selected');
+            }
+            
+            // Add selection styling
+            btnElement.classList.add('selected');
+            btnAction.disabled = false;
+        }
+
+        function handleAction() {
+            const hasAnswered = userAnswers[currentQuestionIndex] !== null;
+
+            if (!hasAnswered) {
+                // ACTION: CHECK ANSWER
+                const data = quizData[currentQuestionIndex];
+                userAnswers[currentQuestionIndex] = tempSelectedIndex;
+                
+                const isCorrect = (tempSelectedIndex === data.a);
+                answeredCorrectly[currentQuestionIndex] = isCorrect;
+                
+                if (isCorrect) score++;
+
+                // Style options
+                const buttons = optionsContainer.children;
+                for (let i = 0; i < buttons.length; i++) {
+                    buttons[i].disabled = true; // lock options
+                    buttons[i].classList.remove('selected');
+                    
+                    if (i === data.a) {
+                        buttons[i].classList.add('correct');
+                        buttons[i].innerHTML += ` <svg class="inline w-6 h-6 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                    } else if (i === tempSelectedIndex) {
+                        buttons[i].classList.add('wrong');
+                        buttons[i].innerHTML += ` <svg class="inline w-6 h-6 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                    }
+                }
+
+                showExplanationUI();
+            } else {
+                // ACTION: NEXT QUESTION
+                if (currentQuestionIndex < quizData.length - 1) {
+                    currentQuestionIndex++;
+                    tempSelectedIndex = null;
+                    renderQuestion();
+                } else {
+                    showResult();
+                }
+            }
+        }
+
+        function showExplanationUI() {
+            const data = quizData[currentQuestionIndex];
+            const isCorrect = answeredCorrectly[currentQuestionIndex];
+
+            // Show Status Message
+            if (isCorrect) {
+                statusMessage.innerHTML = `<span class="text-emerald-600 flex items-center"><svg class="w-6 h-6 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> ถูกต้อง!</span>`;
+            } else {
+                statusMessage.innerHTML = `<span class="text-red-600 flex items-center"><svg class="w-6 h-6 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> ผิดครับ, คำตอบที่ถูกคือข้อ ${data.a + 1}</span>`;
+            }
+
+            // Show Explanation
+            expText.textContent = data.exp;
+            expBox.classList.remove('hidden');
+
+            // Change Action Button
+            btnAction.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            btnAction.classList.add('bg-gray-800', 'hover:bg-gray-900');
+            if (currentQuestionIndex === quizData.length - 1) {
+                btnAction.textContent = 'ดูผลสรุปคะแนน';
+            } else {
+                btnAction.textContent = 'ถัดไป ➔';
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            document.getElementById('final-score').textContent = score;
+            
+            const msgEl = document.getElementById('result-message');
+            const percent = (score / quizData.length) * 100;
+            
+            if (percent >= 80) {
+                msgEl.textContent = "ยอดเยี่ยมมาก! คุณมีความรู้เรื่องเครื่องมือวัดประเภทเกจระดับผู้เชี่ยวชาญ";
+                msgEl.className = "text-xl font-medium text-emerald-600 mb-8";
+            } else if (percent >= 50) {
+                msgEl.textContent = "ทำได้ดี! คุณมีความเข้าใจพื้นฐานที่ดี แต่ยังทบทวนเพิ่มเติมได้อีกนิด";
+                msgEl.className = "text-xl font-medium text-blue-600 mb-8";
+            } else {
+                msgEl.textContent = "พยายามได้ดีครับ แนะนำให้ทบทวนบทเรียนเรื่องเกจและพิกัดความเผื่ออีกครั้งนะครับ";
+                msgEl.className = "text-xl font-medium text-orange-500 mb-8";
+            }
+        }
+    </script>
+</body>
+</html>
